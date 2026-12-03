@@ -170,14 +170,64 @@ Buka `http://127.0.0.1:8001/` untuk halaman utama atau `http://127.0.0.1:8001/in
 
 Saat aplikasi pertama kali dibuka, `index.php` menyiapkan tabel SQLite yang diperlukan dan membuat data awal lapangan serta akun admin jika belum tersedia. Database aplikasi tersimpan di `storage/reservasi.sqlite`.
 
-### Struktur Komponen dan Aliran Data
+### Arsitektur Folder dan Aliran Data
 
-- `index.php` adalah entry point yang saat ini menangani permintaan halaman utama dan admin, membaca form, memvalidasi booking, memeriksa bentrok jadwal, berinteraksi dengan SQLite, dan merender HTML.
-- `storage/reservasi.sqlite` menyimpan data lapangan, akun admin, dan booking.
-- `public/css/style.css` mengatur tampilan, sedangkan `public/js/app.js` menyediakan interaksi sisi browser.
-- `app/Controllers`, `app/Models`, `app/Views`, `app/Config`, dan `routes/web.php` berisi scaffold MVC. Beberapa bagiannya belum menjadi jalur eksekusi halaman utama; misalnya `index.php` saat ini membuat koneksi SQLite secara langsung dan belum memakai `app/Config/Database.php`.
-- Aliran booking: browser mengirim form ke `index.php` → server memeriksa kelengkapan data, format email/tanggal/waktu, dan ketersediaan jadwal → booking yang valid disimpan ke SQLite → daftar riwayat membaca data booking dan menampilkannya kembali sebagai HTML.
-- Aliran admin: admin mengirim email dan password → server mencocokkan akun dan memverifikasi hash password di SQLite → sesi admin dibuat → dashboard menampilkan booking dan menyediakan pembaruan status.
+Aplikasi menggunakan arsitektur **MVC ringan (MVC-lite)**. Pendekatan ini dipilih karena project PHP Native masih berskala kecil, sehingga tetap mudah dipelajari dan dijalankan tanpa framework, tetapi pemisahan tanggung jawab sudah tersedia untuk pengembangan berikutnya.
+
+```text
+Rpl-/
+├── index.php              # Entry point HTTP dan pengatur permintaan aplikasi saat ini
+├── dev-router.php         # Router aman untuk PHP built-in server dan pengujian publik sementara
+├── app/
+│   ├── Config/            # Konfigurasi dan inisialisasi koneksi database
+│   ├── Controllers/       # Validasi permintaan dan aturan alur aplikasi
+│   ├── Models/            # Akses SQLite serta aturan data tiap domain
+│   └── Views/             # Template tampilan yang dapat dipakai ulang
+├── public/                # Aset yang dapat diakses browser
+│   ├── css/
+│   ├── js/
+│   └── images/
+├── routes/                # Pemetaan rute untuk arahan pengembangan MVC
+├── database/
+│   ├── migrations/        # Perubahan skema database
+│   └── seeds/             # Data awal database
+├── storage/               # Database SQLite dan berkas runtime
+├── tests/                 # Pengujian dan skrip regresi per fitur
+└── docs/                  # Dokumentasi deployment dan desain UML
+```
+
+Pembagian tanggung jawab utama:
+
+- `index.php` adalah satu entry point untuk MVP saat ini. Ia menerima permintaan, membaca form, mengatur sesi, memanggil model/controller yang tersedia, dan merender halaman.
+- `app/Config/` menyimpan koneksi database dan skema awal agar konfigurasi tidak tersebar di banyak file.
+- `app/Models/` mengelompokkan operasi data berdasarkan domain: akun, lapangan, jadwal, booking, dan pembayaran. Model menerima objek SQLite dan menjalankan query atau perubahan data.
+- `app/Controllers/` berisi validasi proses yang lebih spesifik. Saat ini `BookingController` memvalidasi data booking sebelum model menyimpannya.
+- `app/Views/` dipisahkan berdasarkan peran dan fitur untuk memudahkan penggunaan ulang template seperti header, footer, halaman pelanggan, dan halaman admin.
+- `public/` hanya berisi aset statis. Browser tidak perlu mengakses kode PHP atau berkas database.
+- `database/`, `storage/`, dan `tests/` dipisahkan agar struktur skema, data runtime, serta verifikasi mudah ditemukan dan tidak tercampur dengan logika tampilan.
+- `routes/web.php`, `app/Views/`, dan folder MVC lain merupakan arah pengembangan dari aplikasi monolitik menuju pemisahan entry point dan routing yang lebih lengkap.
+
+Alasan pemilihan struktur ini:
+
+1. Mudah dipelajari dan sesuai untuk PHP Native serta project perkuliahan.
+2. Setiap folder memiliki tanggung jawab yang dapat dikenali tanpa mempelajari seluruh kode sekaligus.
+3. Domain data seperti booking, pembayaran, dan lapangan terpisah sehingga perubahan dapat dilakukan secara lebih terarah.
+4. Bentuk ini menjadi jembatan menuju MVC penuh tanpa menambah framework atau infrastruktur baru yang belum dibutuhkan MVP.
+5. Database SQLite dan semua aset lokal tetap terpusat, membuat aplikasi mudah dijalankan dengan satu perintah PHP.
+
+Alur data booking:
+
+```text
+Browser → index.php → BookingController (validasi) → Booking model (aturan slot & bentrok)
+        → SQLite → booking ditampilkan kembali ke dashboard pengguna
+```
+
+Alur data admin:
+
+```text
+Browser → index.php → auth/sesi admin → model data admin
+        → SQLite → dashboard admin menampilkan dan memperbarui status
+```
 
 ### Hasil Pemeriksaan
 
