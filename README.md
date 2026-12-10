@@ -115,6 +115,10 @@ Teknologi yang dipilih karena mudah dipelajari dan dijalankan:
 - **Visual Studio Code** sebagai editor kode.
 - **XAMPP atau PHP Built-in Server** untuk menjalankan aplikasi.
 
+### Konfigurasi Workspace VS Code
+
+Konfigurasi workspace tersedia di [`wijdan.code-workspace`](wijdan.code-workspace) dan ditambahkan pada commit [`619a437`](https://github.com/wijdanananda14-svg/Rpl-/commit/619a43712c3c75e33d7dea21f62fdd23daba2501). Path XAMPP di file tersebut bergantung pada lingkungan lokal dan mungkin perlu disesuaikan di komputer lain.
+
 ## Metode Pengembangan
 
 Metode yang digunakan adalah **Waterfall** dengan tahapan:
