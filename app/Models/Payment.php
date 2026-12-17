@@ -54,7 +54,7 @@ final class Payment
             $this->database->exec('COMMIT');
         } catch (Throwable $exception) {
             $this->database->exec('ROLLBACK');
-            if ($exception instanceof SQLite3Exception) {
+            if ($exception instanceof SQLite3Exception || $exception::class === Exception::class) {
                 return false;
             }
             throw $exception;
