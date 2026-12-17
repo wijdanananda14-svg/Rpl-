@@ -59,6 +59,8 @@ done
 
 Setiap test memakai SQLite in-memory atau database sementara sehingga tidak mengubah database demo, kecuali alur HTTP manual yang kamu jalankan di browser sendiri.
 
+GitHub Actions juga menjalankan 12 skrip tersebut pada push/pull request ke `v1.0_dev`, membangun Docker image, dan hanya memicu deploy Render bila seluruh pemeriksaan berhasil. Pengaturan secret dan cara simulasi kegagalan tersedia di [panduan deployment](docs/deployment.md#ci-dan-deploy-otomatis-dari-v10_dev).
+
 ## Database terpisah untuk demo/test manual
 
 Untuk memakai database lain tanpa menyentuh data demo:

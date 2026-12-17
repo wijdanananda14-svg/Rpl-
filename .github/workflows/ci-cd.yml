@@ -1,0 +1,90 @@
+name: CI and Render deploy
+
+on:
+  push:
+    branches:
+      - v1.0_dev
+  pull_request:
+    branches:
+      - v1.0_dev
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: Simulate a failed check to verify deployment is blocked
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sportiva-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: PHP tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: pdo_sqlite, sqlite3
+          coverage: none
+
+      - name: Check PHP syntax
+        run: |
+          set -euo pipefail
+          find app routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+          php -l index.php
+
+      - name: Run regression tests
+        run: |
+          set -euo pipefail
+          count=0
+          for test in tests/*.php; do
+            printf '\n== %s ==\n' "$test"
+            php "$test"
+            count=$((count + 1))
+          done
+          echo "Passed: $count test scripts"
+
+      - name: Simulate failed check
+        if: ${{ inputs.simulate_failure == true }}
+        run: |
+          echo "Intentional failure requested; the deploy job must be skipped."
+          exit 1
+
+  docker-build:
+    name: Build Docker image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build --tag sportiva:ci .
+
+  deploy:
+    name: Deploy to Render
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v1.0_dev'
+    needs:
+      - test
+      - docker-build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error::Set the RENDER_DEPLOY_HOOK_URL repository secret before deploying."
+            exit 1
+          fi
+          curl --fail --silent --show-error --request POST "$RENDER_DEPLOY_HOOK_URL"

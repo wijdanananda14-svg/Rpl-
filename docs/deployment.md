@@ -18,6 +18,24 @@ Repository menyediakan `Dockerfile` berbasis image resmi `php:8.2-apache` dan `.
 
 Jangan masukkan kredensial ke repository. Render free web service tidak menyediakan persistent disk; SQLite pada filesystem ephemeral hanya cocok untuk demo tanpa data yang perlu dipertahankan. Persistent disk dan batas paket mengikuti kebijakan Render yang berlaku. Pembayaran aplikasi ini hanya simulasi.
 
+### CI dan deploy otomatis dari `v1.0_dev`
+
+Workflow `.github/workflows/ci-cd.yml` berjalan pada push dan pull request ke `v1.0_dev`. Workflow memeriksa sintaks PHP, menjalankan semua skrip regresi `tests/*.php`, dan membangun Docker image. Push ke `v1.0_dev` memicu deploy Render hanya setelah kedua job berhasil; pull request hanya menjalankan pemeriksaan dan tidak deploy.
+
+Untuk mengaktifkan deploy:
+
+1. Pastikan Render Web Service terhubung ke repository dan branch `v1.0_dev`.
+2. Nonaktifkan auto-deploy bawaan Render agar tidak melewati pemeriksaan GitHub Actions.
+3. Buat Deploy Hook URL pada pengaturan service Render.
+4. Simpan URL tersebut sebagai repository secret GitHub bernama `RENDER_DEPLOY_HOOK_URL` (Settings → Secrets and variables → Actions). Jangan menaruh URL hook di source code.
+5. Push ke `v1.0_dev`; pantau job **PHP tests**, **Build Docker image**, dan **Deploy to Render** pada tab Actions.
+
+Jika tes atau Docker build gagal, job deploy akan dilewati. Untuk membuktikan jalur gagal tanpa mengubah kode aplikasi atau menambahkan tes gagal permanen, jalankan workflow manual dari tab Actions dan aktifkan input `simulate_failure`. Job tes akan gagal dengan sengaja dan deploy tidak akan berjalan. `workflow_dispatch` tersedia setelah workflow berada di branch default repository.
+
+Untuk bukti progres, ambil screenshot run sukses yang memperlihatkan job tes, Docker build, dan deploy hijau, serta screenshot run simulasi gagal yang memperlihatkan job tes gagal dan deploy dilewati. Pastikan Deploy Hook URL dan secret lain tidak tampak di screenshot.
+
+Workflow saat ini menjalankan 12 skrip tes yang ada di `tests/`; ini bukan 200 kasus unit test terpisah. Untuk memenuhi target 200 kasus, suite perlu diperluas dengan kasus uji yang bermakna dan dapat dihitung, bukan menjalankan ulang skrip yang sama.
+
 ## VPS atau Raspberry Pi / Orange Pi
 
 Persyaratan:
