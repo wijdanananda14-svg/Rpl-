@@ -16,7 +16,7 @@ Repository menyediakan `Dockerfile` berbasis image resmi `php:8.2-apache` dan `.
 5. Untuk mempertahankan SQLite saat deploy/restart, tambahkan **Persistent Disk** dengan mount path `/var/data`. Database disimpan di `/var/data/sportiva.sqlite`. Tanpa persistent disk, data SQLite dapat hilang saat instance diganti atau di-redeploy; sesi login juga tidak bertahan setelah restart.
 6. Deploy, buka URL `*.onrender.com`, lalu uji homepage, CSS, registrasi, booking, dan login admin.
 
-Jangan masukkan kredensial ke repository. Render free web service tidak menyediakan persistent disk; SQLite pada filesystem ephemeral hanya cocok untuk demo tanpa data yang perlu dipertahankan. Persistent disk dan batas paket mengikuti kebijakan Render yang berlaku. Pembayaran aplikasi ini hanya simulasi.
+Jangan masukkan kredensial ke repository. Render free web service tidak menyediakan persistent disk; SQLite pada filesystem ephemeral hanya cocok untuk demo tanpa data yang perlu dipertahankan. Persistent disk dan batas paket mengikuti kebijakan Render yang berlaku. Pembayaran mendukung QRIS, Transfer Bank, dan E-wallet melalui konfirmasi aplikasi; tidak ada koneksi ke gateway pembayaran sungguhan.
 
 ### CI dan deploy otomatis dari `v1.0_dev`
 
@@ -136,4 +136,4 @@ VPS umumnya sudah memiliki IP publik; arahkan domain/IP ke server, buka hanya po
    done
    ```
 
-Untuk cara menjalankan lokal, lihat [HowToRun.md](../HowToRun.md). Pembayaran dalam aplikasi hanya simulasi. Preview homepage: [screenshot Sportiva](./sportiva-homepage.png).
+Untuk cara menjalankan lokal, lihat [HowToRun.md](../HowToRun.md). Pembayaran mendukung QRIS, Transfer Bank, dan E-wallet tanpa memproses dana melalui gateway. Preview homepage: [screenshot Sportiva](./sportiva-homepage.png).

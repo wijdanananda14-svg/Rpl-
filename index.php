@@ -165,7 +165,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $paid = $paymentModel->pay(
                 filter_var($_POST['booking_id'] ?? null, FILTER_VALIDATE_INT) ?: 0,
                 (int) $_SESSION['user']['id'],
-                (string) ($_POST['method'] ?? '')
+                (string) ($_POST['method'] ?? ''),
+                ($_POST['qris_confirmed'] ?? '') === '1'
             );
             header('Location: index.php?page=dashboard&' . ($paid ? 'paid=1' : 'payment_error=1'));
             exit;
@@ -443,7 +444,7 @@ function escape(string|int|null $value): string
                     <?php $bookingCount = 0; while ($booking = $userBookings->fetchArray(SQLITE3_ASSOC)): $bookingCount++; ?>
                         <tr><td><?= escape($booking['field_name']) ?></td><td><?= escape($booking['booking_date']) ?>, <?= escape($booking['start_time']) ?>–<?= escape($booking['end_time']) ?></td><td><span class="status"><?= escape($booking['status']) ?></span></td><td><?= escape($booking['payment_status'] ?? 'Belum dibayar') ?><?= $booking['payment_amount'] !== null ? ' · ' . escape(formatRupiah((int) $booking['payment_amount'])) : '' ?></td><td>
                             <?php if ($booking['status'] === 'Menunggu pembayaran'): ?>
-                               <form class="status-form" method="post" action="index.php?page=dashboard&amp;action=pay"><input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>"><select name="method"><option>Transfer Bank</option><option>E-wallet</option><option>QRIS</option></select><button type="submit">Bayar</button><div class="qris-box" hidden><a href="public/images/qris.jpeg" target="_blank" rel="noopener"><img src="public/images/qris.jpeg" alt="Kode QRIS Widan Store" loading="lazy"></a><p>Scan QRIS ini dengan aplikasi berlogo QRIS, lalu tekan <strong>Bayar</strong> setelah transfer selesai.</p></div></form>
+                               <form class="status-form" method="post" action="index.php?page=dashboard&amp;action=pay"><input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>"><select name="method"><option>Transfer Bank</option><option>E-wallet</option><option>QRIS</option></select><button type="submit">Bayar</button><div class="qris-box" hidden><a href="public/images/qris.jpeg" target="_blank" rel="noopener"><img src="public/images/qris.jpeg" alt="Kode QRIS Widan Store" loading="lazy"></a><p>Scan QRIS dengan aplikasi berlogo QRIS, lalu konfirmasi pembayaran setelah transfer selesai.</p><label class="qris-confirm"><input type="checkbox" name="qris_confirmed" value="1"> Saya sudah melakukan pembayaran</label></div></form>
                                 <form method="post" action="index.php?page=dashboard&amp;action=cancel_booking"><input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>"><button type="submit" class="button-secondary">Batalkan</button></form>
                             <?php else: ?>—<?php endif; ?>
                         </td></tr>

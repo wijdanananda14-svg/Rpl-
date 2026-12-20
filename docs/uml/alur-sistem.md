@@ -11,7 +11,7 @@ flowchart TD
     F --> G{Jadwal tersedia?}
     G -- Tidak --> E
     G -- Ya --> H[Mengisi data booking]
-    H --> I[Pembayaran simulasi]
+    H --> I[Pembayaran QRIS/Transfer/E-wallet]
     I --> J[Reservasi terkonfirmasi]
     J --> K[Melihat riwayat reservasi]
 ```

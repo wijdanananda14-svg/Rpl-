@@ -9,10 +9,13 @@ final class Payment
     {
     }
 
-    public function pay(int $bookingId, int $userId, string $method): bool
+    public function pay(int $bookingId, int $userId, string $method, bool $qrisConfirmed = false): bool
     {
         $allowedMethods = self::METHODS;
         if ($bookingId < 1 || !in_array($method, $allowedMethods, true)) {
+            return false;
+        }
+        if ($method === 'QRIS' && !$qrisConfirmed) {
             return false;
         }
 

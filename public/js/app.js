@@ -24,7 +24,20 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!box) {
             return;
         }
-        const toggle = () => { box.hidden = select.value !== 'QRIS'; };
+        const confirmation = box.querySelector('[name="qris_confirmed"]');
+        const submitButton = select.closest('form')?.querySelector('button[type="submit"]');
+        const toggle = () => {
+            box.hidden = select.value !== 'QRIS';
+            if (confirmation) {
+                confirmation.required = select.value === 'QRIS';
+                if (select.value !== 'QRIS') {
+                    confirmation.checked = false;
+                }
+            }
+            if (submitButton) {
+                submitButton.textContent = select.value === 'QRIS' ? 'Konfirmasi QRIS' : 'Bayar';
+            }
+        };
         select.addEventListener('change', toggle);
         toggle();
     });

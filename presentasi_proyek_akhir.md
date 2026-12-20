@@ -16,13 +16,13 @@
 - Melihat lapangan dan memilih waktu booking.
 - Validasi data dan pencegahan jadwal bentrok.
 - Dashboard dan riwayat reservasi.
-- Pembayaran simulasi dan pembatalan booking.
+- Pembayaran QRIS, Transfer Bank, E-wallet, dan pembatalan booking.
 - Admin mengelola lapangan, jadwal, dan status reservasi.
 
 **Perbandingan dengan target:**
-Fitur inti reservasi dan pengelolaan admin sudah tersedia. Pembayaran masih berupa simulasi—belum memproses uang sungguhan.
+Fitur inti reservasi dan pengelolaan admin sudah tersedia. Pembayaran mendukung QRIS, Transfer Bank, dan E-wallet dengan konfirmasi pada aplikasi.
 
-**Narasi:** “Target utama proyek adalah memudahkan proses pemesanan dan mengurangi kesalahan jadwal. Fitur inti untuk pelanggan dan admin sudah berjalan. Untuk pembayaran, aplikasi hanya melakukan simulasi.”
+**Narasi:** “Target utama proyek adalah memudahkan proses pemesanan dan mengurangi kesalahan jadwal. Fitur inti untuk pelanggan dan admin sudah berjalan. Untuk pembayaran, pengguna dapat memilih QRIS, Transfer Bank, atau E-wallet.”
 
 ## Slide 3 — Arsitektur Aplikasi
 
@@ -50,7 +50,7 @@ Hasil ditampilkan kembali di halaman aplikasi
 1. Login atau daftar sebagai pelanggan.
 2. Pilih lapangan aktif, tanggal mendatang, dan waktu yang valid.
 3. Buat booking, lalu tunjukkan booking di dashboard.
-4. Lakukan pembayaran simulasi dan tunjukkan status **Dikonfirmasi**.
+4. Pilih QRIS, scan kode, lakukan transfer, centang konfirmasi, dan tunjukkan status **Dikonfirmasi**.
 5. Coba masukkan email tidak valid. Tunjukkan bahwa sistem menolak input tersebut.
 
 **Narasi:** “Ini alur utama pelanggan, dari memilih lapangan sampai booking terkonfirmasi. Sebagai kondisi gagal, saya coba mengirim email yang tidak valid. Sistem menolak data itu agar booking dengan informasi yang salah tidak dibuat.”

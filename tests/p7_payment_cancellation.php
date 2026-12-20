@@ -32,6 +32,7 @@ INSERT INTO fields VALUES (1, 120000);
 INSERT INTO bookings VALUES (1, 10, 1, 'Pemilik', 'owner@example.com', '2026-11-01', '09:00', '10:30', 'Menunggu pembayaran');
 INSERT INTO bookings VALUES (2, 20, 1, 'Lain', 'other@example.com', '2026-11-01', '11:00', '12:00', 'Menunggu pembayaran');
 INSERT INTO bookings VALUES (3, 10, 1, 'Lunas', 'owner@example.com', '2026-11-01', '13:00', '14:00', 'Dikonfirmasi');
+INSERT INTO bookings VALUES (4, 10, 1, 'Pemilik QRIS', 'owner@example.com', '2026-11-01', '14:00', '15:30', 'Menunggu pembayaran');
 SQL);
 
 $payment = new Payment($database);
@@ -52,6 +53,12 @@ $assert(
 );
 $assert($database->querySingle("SELECT status FROM bookings WHERE id = 1") === 'Dikonfirmasi', 'pembayaran mengonfirmasi booking');
 $assert(!$payment->pay(1, 10, 'Transfer Bank'), 'booking tidak boleh dibayar dua kali');
+$assert(!$payment->pay(4, 10, 'QRIS'), 'QRIS tanpa konfirmasi pelanggan ditolak');
+$assert($payment->pay(4, 10, 'QRIS', true), 'QRIS dengan konfirmasi pelanggan berhasil');
+$assert(
+    $database->querySingle("SELECT method FROM payments WHERE booking_id = 4") === 'QRIS',
+    'metode QRIS harus tersimpan pada pembayaran'
+);
 $assert(!$booking->cancel(1, 10), 'booking terkonfirmasi tidak boleh dibatalkan oleh pelanggan');
 $assert($booking->cancel(2, 20), 'pemilik dapat membatalkan booking menunggu pembayaran');
 $assert(!$booking->cancel(2, 10), 'akun lain tidak dapat membatalkan booking');
