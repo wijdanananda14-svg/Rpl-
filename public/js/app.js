@@ -17,3 +17,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.status-form select[name="method"]').forEach((select) => {
+        const box = select.closest('form')?.querySelector('.qris-box');
+        if (!box) {
+            return;
+        }
+        const toggle = () => { box.hidden = select.value !== 'QRIS'; };
+        select.addEventListener('change', toggle);
+        toggle();
+    });
+});

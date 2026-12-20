@@ -435,3 +435,32 @@ th {
         font-size: 35px;
     }
 }
+
+.status-form {
+    flex-wrap: wrap;
+}
+
+.qris-box {
+    flex-basis: 100%;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid var(--line);
+    background: var(--card);
+}
+
+.qris-box[hidden] {
+    display: none;
+}
+
+.qris-box img {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto 8px;
+}
+
+.qris-box p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+}

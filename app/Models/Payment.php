@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 final class Payment
 {
+    public const METHODS = ['Transfer Bank', 'E-wallet', 'QRIS'];
     public function __construct(private readonly SQLite3 $database)
     {
     }
 
-    public function simulate(int $bookingId, int $userId, string $method): bool
+    public function pay(int $bookingId, int $userId, string $method): bool
     {
-        $allowedMethods = ['Transfer simulasi', 'E-wallet simulasi'];
+        $allowedMethods = self::METHODS;
         if ($bookingId < 1 || !in_array($method, $allowedMethods, true)) {
             return false;
         }

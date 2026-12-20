@@ -150,7 +150,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     'field_unavailable' => ['Lapangan yang dipilih tidak tersedia.', 'error'],
                     'outside_schedule' => ['Waktu harus berada dalam jadwal yang dibuka admin.', 'error'],
                     'time_unavailable' => ['Jadwal tersebut sudah dipesan. Silakan pilih waktu lain.', 'error'],
-                    'created' => ['Booking berhasil dibuat. Silakan selesaikan pembayaran simulasi dari dashboard.', 'success'],
+                    'created' => ['Booking berhasil dibuat. Silakan selesaikan pembayaran dari dashboard.', 'success'],
                 ];
                 [$message, $messageType] = $messages[$result] ?? ['Booking gagal dibuat.', 'error'];
             }
@@ -162,7 +162,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 header('Location: index.php?page=login&required=1');
                 exit;
             }
-            $paid = $paymentModel->simulate(
+            $paid = $paymentModel->pay(
                 filter_var($_POST['booking_id'] ?? null, FILTER_VALIDATE_INT) ?: 0,
                 (int) $_SESSION['user']['id'],
                 (string) ($_POST['method'] ?? '')
@@ -250,7 +250,7 @@ if (isset($_GET['registered'])) {
     $message = 'Akun berhasil dibuat. Kamu sudah masuk.';
 }
 if (isset($_GET['paid'])) {
-    $message = 'Pembayaran simulasi berhasil. Booking dikonfirmasi.';
+    $message = 'Pembayaran berhasil. Booking dikonfirmasi.';
 }
 if (isset($_GET['profile_updated'])) {
     $message = 'Profil berhasil diperbarui.';
@@ -333,7 +333,7 @@ function escape(string|int|null $value): string
             <section class="field-grid report-grid">
                 <article class="field-card"><p>Total booking</p><strong class="price"><?= $report['bookings'] ?></strong></article>
                 <article class="field-card"><p>Menunggu pembayaran</p><strong class="price"><?= $report['pending'] ?></strong></article>
-                <article class="field-card"><p>Pendapatan simulasi</p><strong class="price"><?= formatRupiah($report['revenue']) ?></strong></article>
+                <article class="field-card"><p>Total pendapatan</p><strong class="price"><?= formatRupiah($report['revenue']) ?></strong></article>
             </section>
             <section class="history">
                 <div class="section-heading"><div><p class="eyebrow">DATA MASUK</p><h2>Semua reservasi</h2></div></div>
@@ -407,7 +407,7 @@ function escape(string|int|null $value): string
 <?php elseif ($page === 'register' || $page === 'login'): ?>
     <main class="container admin-page">
         <section class="booking-layout login-panel">
-            <div><p class="eyebrow">AKUN PELANGGAN</p><h1><?= $page === 'register' ? 'Buat akun' : 'Login pengguna' ?></h1><p class="muted">Akun diperlukan untuk menyimpan booking, membayar simulasi, dan melihat riwayat.</p></div>
+            <div><p class="eyebrow">AKUN PELANGGAN</p><h1><?= $page === 'register' ? 'Buat akun' : 'Login pengguna' ?></h1><p class="muted">Akun diperlukan untuk menyimpan booking, membayar, dan melihat riwayat.</p></div>
             <?php if (isset($_GET['required'])): ?><div class="message">Login atau daftar terlebih dahulu untuk memesan.</div><?php endif; ?>
             <?php if ($message !== ''): ?><div class="message <?= escape($messageType) ?>"><?= escape($message) ?></div><?php endif; ?>
             <form class="booking-form" method="post" action="index.php?page=<?= $page ?>&amp;action=<?= $page ?>">
@@ -443,7 +443,7 @@ function escape(string|int|null $value): string
                     <?php $bookingCount = 0; while ($booking = $userBookings->fetchArray(SQLITE3_ASSOC)): $bookingCount++; ?>
                         <tr><td><?= escape($booking['field_name']) ?></td><td><?= escape($booking['booking_date']) ?>, <?= escape($booking['start_time']) ?>–<?= escape($booking['end_time']) ?></td><td><span class="status"><?= escape($booking['status']) ?></span></td><td><?= escape($booking['payment_status'] ?? 'Belum dibayar') ?><?= $booking['payment_amount'] !== null ? ' · ' . escape(formatRupiah((int) $booking['payment_amount'])) : '' ?></td><td>
                             <?php if ($booking['status'] === 'Menunggu pembayaran'): ?>
-                                <form class="status-form" method="post" action="index.php?page=dashboard&amp;action=pay"><input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>"><select name="method"><option>Transfer simulasi</option><option>E-wallet simulasi</option></select><button type="submit">Bayar simulasi</button></form>
+                               <form class="status-form" method="post" action="index.php?page=dashboard&amp;action=pay"><input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>"><select name="method"><option>Transfer Bank</option><option>E-wallet</option><option>QRIS</option></select><button type="submit">Bayar</button><div class="qris-box" hidden><a href="public/images/qris.jpeg" target="_blank" rel="noopener"><img src="public/images/qris.jpeg" alt="Kode QRIS Widan Store" loading="lazy"></a><p>Scan QRIS ini dengan aplikasi berlogo QRIS, lalu tekan <strong>Bayar</strong> setelah transfer selesai.</p></div></form>
                                 <form method="post" action="index.php?page=dashboard&amp;action=cancel_booking"><input type="hidden" name="booking_id" value="<?= (int) $booking['id'] ?>"><button type="submit" class="button-secondary">Batalkan</button></form>
                             <?php else: ?>—<?php endif; ?>
                         </td></tr>
@@ -475,7 +475,7 @@ function escape(string|int|null $value): string
             </tbody></table></div>
         </section>
         <section class="booking-layout">
-            <div><p class="eyebrow">BOOKING BARU</p><h2>Pesan lapangan</h2><p class="muted"><?= isset($_SESSION['user']) ? 'Pembayaran simulasi tersedia setelah booking dibuat.' : 'Login atau daftar agar booking tersimpan pada akun dan dapat dibayar.' ?></p></div>
+            <div><p class="eyebrow">BOOKING BARU</p><h2>Pesan lapangan</h2><p class="muted"><?= isset($_SESSION['user']) ? 'Pembayaran tersedia setelah booking dibuat.' : 'Login atau daftar agar booking tersimpan pada akun dan dapat dibayar.' ?></p></div>
             <?php if (!isset($_SESSION['user'])): ?><div class="booking-form"><a class="button-link" href="index.php?page=login">Login untuk booking</a><a class="button-link" href="index.php?page=register">Buat akun</a></div><?php else: ?>
                 <form class="booking-form" method="post" action="index.php?action=create_booking">
                     <label>Lapangan<select name="field_id" required><option value="">Pilih lapangan</option><?php foreach ($activeFields as $field): ?><option value="<?= (int) $field['id'] ?>"><?= escape($field['name']) ?> — <?= escape($field['sport_type']) ?></option><?php endforeach; ?></select></label>

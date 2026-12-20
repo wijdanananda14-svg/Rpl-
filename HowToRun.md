@@ -35,7 +35,7 @@ Akun admin dibuat otomatis jika database belum memiliki akun admin. Ganti kreden
 1. Daftar melalui **Login / Daftar**. Password minimal 8 karakter.
 2. Login, pilih lapangan aktif, tanggal mendatang, dan waktu mulai/selesai yang valid.
 3. Buka **Dashboard saya** untuk melihat booking milik akun tersebut.
-4. Pilih metode pembayaran simulasi lalu **Bayar simulasi**. Pembayaran menghitung harga lapangan per jam berdasarkan durasi dan mengonfirmasi booking; ini bukan pemrosesan uang sungguhan.
+4. Pilih metode pembayaran lalu **Bayar**. Untuk QRIS, scan kode yang ditampilkan. Aplikasi menghitung harga lapangan per jam berdasarkan durasi dan mengonfirmasi booking, tetapi tidak memverifikasi transfer atau memproses uang sungguhan.
 5. Untuk booking yang masih menunggu pembayaran, tombol **Batalkan** membatalkannya. Profil nama/email dapat diperbarui di dashboard.
 
 ## Demo alur admin

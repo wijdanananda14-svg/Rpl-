@@ -43,15 +43,15 @@ $assert = static function (bool $condition, string $message): void {
     }
 };
 
-$assert(!$payment->simulate(1, 20, 'Transfer simulasi'), 'pengguna lain tidak dapat membayar booking');
-$assert(!$payment->simulate(1, 10, 'Kartu kredit'), 'metode pembayaran di luar pilihan ditolak');
-$assert($payment->simulate(1, 10, 'Transfer simulasi'), 'pembayaran simulasi valid harus berhasil');
+$assert(!$payment->pay(1, 20, 'Transfer Bank'), 'pengguna lain tidak dapat membayar booking');
+$assert(!$payment->pay(1, 10, 'Kartu kredit'), 'metode pembayaran di luar pilihan ditolak');
+$assert($payment->pay(1, 10, 'Transfer Bank'), 'pembayaran valid harus berhasil');
 $assert(
     $database->querySingle('SELECT amount FROM payments WHERE booking_id = 1') === 180000,
     'total pembayaran harus sesuai tarif 1,5 jam'
 );
 $assert($database->querySingle("SELECT status FROM bookings WHERE id = 1") === 'Dikonfirmasi', 'pembayaran mengonfirmasi booking');
-$assert(!$payment->simulate(1, 10, 'Transfer simulasi'), 'booking tidak boleh dibayar dua kali');
+$assert(!$payment->pay(1, 10, 'Transfer Bank'), 'booking tidak boleh dibayar dua kali');
 $assert(!$booking->cancel(1, 10), 'booking terkonfirmasi tidak boleh dibatalkan oleh pelanggan');
 $assert($booking->cancel(2, 20), 'pemilik dapat membatalkan booking menunggu pembayaran');
 $assert(!$booking->cancel(2, 10), 'akun lain tidak dapat membatalkan booking');
