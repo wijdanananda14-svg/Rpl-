@@ -24,7 +24,7 @@ final class Account
             if ($statement->execute() === false) {
                 throw new RuntimeException('Akun gagal disimpan.');
             }
-        } catch (SQLite3Exception $exception) {
+        } catch (Exception $exception) {
             if (str_contains(strtolower($exception->getMessage()), 'unique')) {
                 return ['success' => false, 'message' => 'Email sudah terdaftar.'];
             }
@@ -64,7 +64,7 @@ final class Account
             if ($statement->execute() === false) {
                 throw new RuntimeException('Profil gagal diperbarui.');
             }
-        } catch (SQLite3Exception $exception) {
+        } catch (Exception $exception) {
             if (str_contains(strtolower($exception->getMessage()), 'unique')) {
                 return ['success' => false, 'message' => 'Email sudah digunakan akun lain.'];
             }

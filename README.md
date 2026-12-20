@@ -23,7 +23,7 @@ Sistem Reservasi Lapangan Olahraga adalah aplikasi berbasis web untuk membantu p
 
 ### 1. Pengguna atau Pelanggan
 
-Pengguna dapat membuat akun, melihat lapangan, mengecek jadwal, melakukan reservasi, melakukan pembayaran simulasi, dan melihat riwayat pemesanan.
+Pengguna dapat membuat akun, melihat lapangan, mengecek jadwal, melakukan reservasi, melakukan pembayaran QRIS/Transfer Bank/E-wallet, dan melihat riwayat pemesanan.
 
 ### 2. Admin atau Pengelola
 
@@ -35,7 +35,7 @@ Admin dapat mengelola data lapangan, mengatur jadwal, memeriksa reservasi, mempe
 - Melihat daftar lapangan berdasarkan jenis olahraga.
 - Melihat detail lapangan, harga, fasilitas, dan jadwal tersedia.
 - Melakukan booking lapangan berdasarkan tanggal dan waktu.
-- Pembayaran dalam bentuk simulasi.
+- Pembayaran QRIS, Transfer Bank, dan E-wallet.
 - Melihat status dan riwayat pemesanan.
 - Pembatalan reservasi sesuai aturan yang ditetapkan.
 - Admin mengelola data lapangan dan jadwal.
@@ -53,7 +53,7 @@ Admin dapat mengelola data lapangan, mengatur jadwal, memeriksa reservasi, mempe
 5. Sistem memeriksa ketersediaan jadwal.
 6. Pengguna mengisi data reservasi.
 7. Sistem membuat pesanan dengan status menunggu pembayaran.
-8. Pengguna melakukan pembayaran simulasi.
+8. Pengguna memilih metode pembayaran dan mengonfirmasi pembayaran.
 9. Sistem mengubah status menjadi terkonfirmasi.
 10. Pengguna dapat melihat bukti dan riwayat reservasi.
 
@@ -88,7 +88,7 @@ Relasi utama: satu pengguna dapat memiliki banyak booking, satu lapangan memilik
 - Halaman daftar lapangan.
 - Halaman detail lapangan dan jadwal.
 - Halaman form reservasi.
-- Halaman pembayaran simulasi.
+- Halaman pembayaran dengan QRIS dan metode lainnya.
 - Halaman konfirmasi reservasi.
 - Halaman riwayat pemesanan.
 - Halaman profil pengguna.
@@ -143,7 +143,7 @@ Skenario pengujian utama:
 - Menampilkan jadwal yang tersedia.
 - Mencegah booking pada jadwal yang sudah dipesan.
 - Membuat reservasi dengan data lengkap.
-- Menyelesaikan pembayaran simulasi.
+- Menyelesaikan pembayaran QRIS, Transfer Bank, atau E-wallet.
 - Menampilkan riwayat reservasi.
 - Membatalkan reservasi sesuai aturan.
 - Admin menambah, mengubah, dan menghapus data lapangan.
@@ -272,12 +272,12 @@ Draft scaffold atau diagram yang dibuat dengan bantuan AI tetap perlu dipahami d
 
 ## P7: Menuntaskan MVP
 
-Fitur inti yang sekarang terhubung mencakup registrasi/login pelanggan dan admin, daftar serta pengelolaan lapangan, jadwal admin dan batas waktu booking, validasi/pencegahan bentrok, dashboard dan riwayat milik pengguna, pembayaran simulasi, pembatalan booking yang belum dibayar, pengubahan status oleh admin, serta ringkasan laporan.
+Fitur inti yang sekarang terhubung mencakup registrasi/login pelanggan dan admin, daftar serta pengelolaan lapangan, jadwal admin dan batas waktu booking, validasi/pencegahan bentrok, dashboard dan riwayat milik pengguna, pembayaran QRIS/Transfer Bank/E-wallet, pembatalan booking yang belum dibayar, pengubahan status oleh admin, serta ringkasan laporan.
 
 - Cara instalasi, demo, dan menjalankan tes: [HowToRun.md](./HowToRun.md)
 - Checklist acceptance criteria dan hasil tes: [checklist_mvp.md](./checklist_mvp.md)
 - Database lama dimigrasikan secara aditif ketika aplikasi pertama kali dibuka; untuk demo gunakan database sementara bila ingin memisahkan data.
-- Pembayaran hanya simulasi lokal; tidak ada gateway atau transaksi uang sungguhan.
+- Pembayaran mendukung QRIS, Transfer Bank, dan E-wallet; aplikasi menyimpan konfirmasi dan status lunas tanpa gateway pembayaran sungguhan.
 - `demo.mp4` tidak dibuat otomatis. Rekam dan tambahkan video demo nyata sebelum pengumpulan.
 
 ## Akses Admin
